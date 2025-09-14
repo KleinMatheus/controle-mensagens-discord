@@ -1,0 +1,5 @@
+.env
+.venv
+__pycache__
+Relatorio_Mensagens/
+*.xlsx
