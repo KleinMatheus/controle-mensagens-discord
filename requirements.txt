@@ -1,0 +1,5 @@
+Selenium
+pandas
+openpyxl
+dotenv
+webdriver-managerpip install webdriver-manager
