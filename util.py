@@ -7,7 +7,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from dotenv import load_dotenv
 import os, time
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta
 
 def conectar_e_logar():
     load_dotenv()
