@@ -1,20 +1,42 @@
 from util import *
 
+
 navegador = conectar_e_logar()
 
 pasta = "Relatorio_Mensagens"
 os.makedirs(pasta, exist_ok=True)
 
-agora = datetime.now().strftime("%d-%m-%Y_%H-%M")
-arquivo = os.path.join(pasta, f"Relatorio_Mensagens_{agora}.xlsx")
+hoje = datetime.now()
+inicio_semana = hoje - timedelta(days=hoje.weekday())        
+fim_semana = inicio_semana + timedelta(days=4)               
 
-resultados = []
+formato = "%d-%m"
+inicio_str = inicio_semana.strftime(formato)
+fim_str = fim_semana.strftime(formato)
+
+nome_arquivo = f"Relatorio_Mensagens({inicio_str}_{fim_str}).xlsx"
+arquivo = os.path.join(pasta, nome_arquivo)
+
+dias = ["Seg", "Ter", "Qua", "Qui", "Sex"]
+
+hoje_idx = datetime.now().weekday()
+
+if hoje_idx > 4:
+    print("Hoje não é dia útil (Seg a Sex). O script será finalizado.")
+    exit()
+
+col_dia = dias[hoje_idx]
+
+if os.path.exists(arquivo):
+    df = pd.read_excel(arquivo)
+else:
+    df = pd.DataFrame(columns=["Nome"] + dias)
 
 
-time.sleep(3) 
+time.sleep(3)
 elemento = WebDriverWait(navegador, 10).until(
-        EC.element_to_be_clickable((By.XPATH, "//div[@class='itemsContainer_ef3116']//div[@aria-label='Servidores']//div[@data-list-item-id='guildsnav___798697718800318484']"))
-    )
+    EC.element_to_be_clickable((By.XPATH, "//div[@class='itemsContainer_ef3116']//div[@aria-label='Servidores']//div[@data-list-item-id='guildsnav___798697718800318484']"))
+)
 elemento.click()
 time.sleep(2)
 
@@ -39,11 +61,10 @@ for i in range(1, 25):
         By.XPATH,
         f'{xpath_linha}//span[contains(@class,"username__703b9")]'
     ).text
-    
+
     cell = navegador.find_element(By.XPATH, f'{xpath_linha}//div[@class="actionCell__71c22"]')
-    
     botoes = cell.find_elements(By.CLASS_NAME, "button__71c22")
-    
+
     tres_pontos = botoes[1]
     tres_pontos.click()
     time.sleep(2)
@@ -54,13 +75,22 @@ for i in range(1, 25):
     mensagens = navegador.find_element(By.XPATH, "//div[@class='modInfoItem__96c0b modInfoAction__96c0b'][.//div[text()='Mensagens']]//div[@class='modInfoItemDescription__96c0b']").text
     time.sleep(2)
     
-    resultados.append([nome, mensagens])
+    mensagens = mensagens.replace('.', '')
+    mensagens_num = int(mensagens)
 
-    print("Nome:", nome)
-    print("Mensagens:", mensagens)
-    navegador.find_element(By.XPATH, "//div[@data-list-item-id='channels___members-798697718800318484']/..").click()
-    time.sleep(2)
-    
-    df = pd.DataFrame(resultados, columns=["Nome", "Mensagens"])
+    if nome in df["Nome"].values:
+        df.loc[df["Nome"] == nome, col_dia] = mensagens_num
+    else:
+        nova_linha = {c: None for c in df.columns}
+        nova_linha["Nome"] = nome
+        nova_linha[col_dia] = mensagens_num
+        df = pd.concat([df, pd.DataFrame([nova_linha])], ignore_index=True)
+
     df.to_excel(arquivo, index=False)
 
+    print(f"Atualizado {nome} com {mensagens_num} mensagens em {col_dia}")
+
+    navegador.find_element(By.XPATH, "//div[@data-list-item-id='channels___members-798697718800318484']/..").click()
+    time.sleep(2)
+
+print(f"Relatório final atualizado no arquivo: {arquivo}")
