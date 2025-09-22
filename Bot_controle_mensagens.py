@@ -2,6 +2,7 @@ from util import *
 
 
 navegador = conectar_e_logar()
+time.sleep(5)
 
 pasta = "Relatorio_Mensagens"
 os.makedirs(pasta, exist_ok=True)
@@ -72,11 +73,16 @@ for i in range(1, 25):
     navegador.find_element(By.XPATH, "//div[@role='group']//div[@id='user-context-mod-view']").click()
     time.sleep(2)
 
-    mensagens = navegador.find_element(By.XPATH, "//div[@class='modInfoItem__96c0b modInfoAction__96c0b'][.//div[text()='Mensagens']]//div[@class='modInfoItemDescription__96c0b']").text
-    time.sleep(2)
+    try:
+        mensagens=navegador.find_element(By.XPATH, "//div[@class='modInfoItem__96c0b modInfoAction__96c0b'][.//div[text()='Mensagens']]//div[@class='modInfoItemDescription__96c0b']").text
+        time.sleep(2)
+    except NoSuchElementException:
+        mensagens=navegador.find_element(By.XPATH, "//div[@class='modInfoItem__96c0b'][.//div[text()='Mensagens']]//div[@class='modInfoItemDescription__96c0b']").text
+        time.sleep(2)
     
-    mensagens = mensagens.replace('.', '')
+    mensagens = mensagens.replace('.', '') 
     mensagens_num = int(mensagens)
+
 
     if nome in df["Nome"].values:
         df.loc[df["Nome"] == nome, col_dia] = mensagens_num
