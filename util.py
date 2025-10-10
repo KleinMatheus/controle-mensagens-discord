@@ -10,23 +10,16 @@ import pandas as pd
 from datetime import datetime, timedelta
 
 def conectar_e_logar():
-    load_dotenv()
-    login = os.environ.get("LOGIN")
-    senha = os.environ.get("SENHA")
-
-    if login is None or senha is None:
-        raise ValueError("LOGIN e SENHA não estão definidos no .env")
-
+    
     navegador = webdriver.Chrome()
     navegador.get("https://discord.com/login")
-    navegador.maximize_window()
-    time.sleep(5)
-
-    navegador.find_element("id", "uid_32").send_keys(login)
-    navegador.find_element("id", "uid_34").send_keys(senha)
-
-    acessar = navegador.find_element(By.XPATH, "//form//button//div[text()='Entrar']")
-    acessar.click()
-    time.sleep(3)
+    navegador.maximize_window()    
+    try:
+        WebDriverWait(navegador, 200).until(
+            EC.presence_of_element_located((By.XPATH, "//div[@class='itemsContainer_ef3116']//div[@aria-label='Servidores']//div[@data-list-item-id='guildsnav___798697718800318484']")))
+        print("Login bem-sucedido!")
+    except Exception as e:
+        print("Erro ao fazer login ou localizar o elemento:", str(e))
+        logger.error(f"Erro ao fazer login ou localizar o elemento: {str(e)}")
 
     return navegador
