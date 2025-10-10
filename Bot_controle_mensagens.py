@@ -53,7 +53,7 @@ time.sleep(2)
 navegador.find_element(By.XPATH, "//th[@class='tableHeaderCellContainer__9dd6b mediumCol__71c22']//div[@class='filterIconButton__9dd6b']").click()
 time.sleep(2)
 
-navegador.find_element(By.XPATH, "//li[@id='798978602333896725']//div[@class='checkbox_c4538f box_c4538f']").click()
+navegador.find_element(By.XPATH, "//li[@id='798978602333896725']//div[@class='checkboxContainer__31b61']").click()
 time.sleep(2)
 
 for i in range(1, 25):
